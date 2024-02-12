@@ -1,10 +1,97 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { getDatabase, ref, onValue } from "firebase/database";
+import { getAuth, onAuthStateChanged } from "firebase/auth";
+import { Router } from '@angular/router';
+
 
 @Component({
   selector: 'app-science',
   templateUrl: './science.component.html',
   styleUrl: './science.component.css'
 })
-export class ScienceComponent {
+export class ScienceComponent implements OnInit {
 
+  scienceQuestions: any = {};
+  // question: string = 'Wait..';
+  // answer: string;
+  currentQuestionIndex: number = 0;
+  score = 0;
+  selectedAnswer: string;
+  username: string;
+  showScore = false;
+  scoreTemplate:any;
+
+  constructor(private router: Router) { }
+
+
+  ngOnInit(): void {
+    this.getUserInfo();
+    this.loadQuestions();
+  }
+
+  getUserInfo() {
+    const auth = getAuth();
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const userId = user.uid;
+        console.log(userId);
+        const db = getDatabase();
+        onValue(ref(db, '/learners/' + userId), (snapshot) => {
+          this.username = snapshot.val().username || 'Anonymous';
+        }, {
+          onlyOnce: true
+        });
+
+      } else {
+        this.router.navigate(['/home']);
+      }
+    });
+
+  }
+
+  loadQuestions() {
+    const db = getDatabase();
+    onValue(ref(db, '/questions/science'), (snapshot) => {
+      const allQuestions = snapshot.val();
+      this.scienceQuestions = this.shuffleArray(allQuestions).slice(0, 5);
+      this.currentQuestionIndex = 0;
+    }, {
+      onlyOnce: true
+    });
+  }
+
+  shuffleArray(array: any[]): any[] {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  nextQuestion() {
+    if (this.currentQuestionIndex < this.scienceQuestions.length - 1) {
+      this.currentQuestionIndex++;
+      this.selectedAnswer = '';
+    } else {
+      console.log("End of questions");
+    }
+  }
+
+  checkAnswer() {
+    const currentQuestion = this.scienceQuestions[this.currentQuestionIndex];
+    console.log(this.selectedAnswer);
+    console.log(currentQuestion.answer);
+    if (this.selectedAnswer === currentQuestion.answer) {
+      console.log("Correct answer!");
+      this.score++;
+    } else {
+      console.log("Incorrect answer!");
+    }
+    if (this.currentQuestionIndex < this.scienceQuestions.length - 1) {
+      this.nextQuestion();
+    } else {
+      this.showScore = true;
+    }
+  }
 }
