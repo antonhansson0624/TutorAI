@@ -38,38 +38,6 @@ export class SignupComponent implements OnInit {
     this.isText ? this.type = "text" : this.type = "password";
   }
 
-  // onSignUp() {
-  //   if (this.signUpForm.valid) {
-  //     const { email, password, username, } = this.signUpForm.value;
-  //     this.auth.createUserWithEmailAndPassword(email, password)
-  //       .then(userCredential => {
-  //         // Handle successful signup
-  //         const user = userCredential.user;
-  //         if (user) {
-  //           const uid = user.uid;
-  //           const db = getDatabase();
-  //           set(ref(db, 'users/' + uid), {       
-  //             type: 'learners'
-  //           });
-  //           set(ref(db, 'learners/' + uid), {
-  //             username: username,
-  //             email: email
-  //           });
-  //           this.router.navigate(['/courses']);
-  //         } else {
-  //           this.router.navigate(['/home']);
-  //         }
-  //       })
-  //       .catch(error => {
-  //         // Handle errors
-  //         console.error(error);
-  //       });
-  //   } else {
-  //     this.validateALLFormFields(this.signUpForm);
-  //     alert("Your form is invalid");
-  //   }
-  // }
-
   onSignUp() {
     if (this.signUpForm.valid) {
       this.isLoading = true;
